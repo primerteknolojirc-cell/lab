@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diş Lab Takip</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f0ede8;
+  --surface: #faf9f7;
+  --surface2: #f0ede8;
+  --border: #e0dbd3;
+  --border2: #ccc6be;
+  --text: #1a1714;
+  --text2: #6b6560;
+  --text3: #9e9892;
+  --accent: #2a5c45;
+  --accent-light: #e8f2ee;
+  --accent2: #c84b2f;
+  --accent2-light: #fdf0ed;
+  --amber: #c27d1a;
+  --amber-light: #fdf5e6;
+  --blue: #1e4fa0;
+  --blue-light: #edf2fc;
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+}
+
+/* LAYOUT */
+.shell { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: 220px;
+  background: var(--text);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 100;
+}
+
+.logo {
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.logo-icon {
+  width: 36px; height: 36px;
+  background: var(--accent);
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  margin-bottom: 10px;
+}
+.logo-title { font-size: 15px; font-weight: 600; color: #fff; }
+.logo-sub { font-size: 11px; color: rgba(255,255,255,0.45); margin-top: 2px; font-family: 'DM Mono', monospace; }
+
+.nav { padding: 16px 10px; flex: 1; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: rgba(255,255,255,0.55);
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.15s;
+  margin-bottom: 2px;
+}
+.nav-item:hover { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.85); }
+.nav-item.active { background: rgba(255,255,255,0.12); color: #fff; }
+.nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+.sidebar-bottom {
+  padding: 16px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  font-size: 11px;
+  color: rgba(255,255,255,0.3);
+  font-family: 'DM Mono', monospace;
+}
+
+.main { margin-left: 220px; flex: 1; padding: 28px 32px; }
+
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 28px;
+}
+.page-title { font-size: 22px; font-weight: 600; }
+.page-sub { font-size: 13px; color: var(--text2); margin-top: 2px; }
+.topbar-date {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: var(--text3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 6px 12px;
+  border-radius: 20px;
+}
+
+/* CARDS */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  margin-bottom: 16px;
+}
+.card-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 16px;
+}
+
+/* METRICS */
+.metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+.metric-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+}
+.metric-label { font-size: 11px; color: var(--text3); font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+.metric-value { font-size: 26px; font-weight: 600; font-family: 'DM Mono', monospace; }
+.metric-card.green .metric-value { color: var(--accent); }
+.metric-card.red .metric-value { color: var(--accent2); }
+.metric-card.amber .metric-value { color: var(--amber); }
+
+/* FORM */
+.form-grid { display: grid; gap: 12px; }
+.form-grid-2 { grid-template-columns: 1fr 1fr; }
+.form-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+label { font-size: 12px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.04em; }
+
+input, select, textarea {
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-family: 'DM Sans', sans-serif;
+  background: var(--surface2);
+  color: var(--text);
+  transition: border-color 0.15s;
+  width: 100%;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: #fff;
+}
+textarea { resize: vertical; }
+
+/* BUTTONS */
+.btn {
+  padding: 9px 18px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: all 0.15s;
+  border: 1px solid transparent;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: #1e4535; }
+.btn-secondary { background: transparent; border-color: var(--border2); color: var(--text2); }
+.btn-secondary:hover { border-color: var(--text); color: var(--text); }
+.btn-danger { background: transparent; border-color: #f0c0b8; color: var(--accent2); font-size: 12px; padding: 5px 10px; }
+.btn-danger:hover { background: var(--accent2-light); }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+.btn-icon { padding: 6px 10px; font-size: 15px; }
+.actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+
+/* TABS (sekme içi) */
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+
+/* TABLE */
+.table-wrap { overflow-x: auto; border-radius: var(--radius-sm); }
+table { width: 100%; border-collapse: collapse; }
+th {
+  text-align: left;
+  padding: 9px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+td { padding: 9px 12px; border-bottom: 1px solid var(--border); font-size: 13px; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--surface2); }
+.num { font-family: 'DM Mono', monospace; font-weight: 500; }
+
+/* BADGES */
+.badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.badge-green { background: var(--accent-light); color: var(--accent); }
+.badge-amber { background: var(--amber-light); color: var(--amber); }
+.badge-red { background: var(--accent2-light); color: var(--accent2); }
+.badge-blue { background: var(--blue-light); color: var(--blue); }
+
+/* EMPTY */
+.empty { text-align: center; padding: 36px 20px; color: var(--text3); font-size: 13px; }
+.empty-icon { font-size: 32px; margin-bottom: 10px; }
+
+/* FİYAT LİSTESİ */
+.price-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+.price-row:last-child { border-bottom: none; }
+
+/* HEKİM KART */
+.hekim-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.hekim-row:last-child { border-bottom: none; }
+.hekim-row:hover { background: var(--surface2); margin: 0 -8px; padding: 10px 8px; border-radius: var(--radius-sm); }
+.hekim-row.selected { background: var(--accent-light); margin: 0 -8px; padding: 10px 8px; border-radius: var(--radius-sm); }
+.avatar {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.hekim-info { flex: 1; }
+.hekim-name { font-weight: 600; font-size: 14px; }
+.hekim-sub { font-size: 12px; color: var(--text2); margin-top: 1px; }
+
+/* İYİ GÖRÜNÜM */
+.section-divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+.filter-bar { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 16px; }
+.filter-bar > * { flex: 1; min-width: 120px; max-width: 200px; }
+.filter-bar .btn { flex: 0; white-space: nowrap; }
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: 24px; right: 24px;
+  background: var(--text);
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.25s;
+  z-index: 999;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* MODAL (baskı) */
+.modal-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 24px;
+  width: 480px;
+  max-width: 95vw;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.modal-title { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
+
+/* PRINT */
+@media print {
+  .sidebar, .topbar, .no-print { display: none !important; }
+  .main { margin: 0; padding: 10px; }
+  .card { border: 1px solid #ccc; box-shadow: none; }
+  body { background: #fff; }
+}
+
+@media (max-width: 768px) {
+  .sidebar { width: 60px; }
+  .sidebar .logo-title, .sidebar .logo-sub, .nav-item span { display: none; }
+  .main { margin-left: 60px; padding: 16px; }
+  .metrics { grid-template-columns: 1fr 1fr; }
+  .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-icon">🦷</div>
+    <div class="logo-title">Diş Lab</div>
+    <div class="logo-sub">Takip Sistemi</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-item active" onclick="goTo('panel')">
+      <span class="nav-icon">◼</span><span>Panel</span>
+    </div>
+    <div class="nav-item" onclick="goTo('isler')">
+      <span class="nav-icon">📋</span><span>İşler</span>
+    </div>
+    <div class="nav-item" onclick="goTo('hekimler')">
+      <span class="nav-icon">👤</span><span>Hekimler</span>
+    </div>
+    <div class="nav-item" onclick="goTo('rapor')">
+      <span class="nav-icon">📊</span><span>Raporlar</span>
+    </div>
+  </nav>
+  <div class="sidebar-bottom">v1.0 · Offline</div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <div class="topbar">
+    <div>
+      <div class="page-title" id="page-title">Panel</div>
+      <div class="page-sub" id="page-sub">Genel bakış</div>
+    </div>
+    <div class="topbar-date" id="tarih-top"></div>
+  </div>
+
+  <!-- PANEL -->
+  <div id="page-panel" class="tab-pane active">
+    <div class="metrics" id="dash-metrics"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="card">
+        <div class="card-title">Son İşler</div>
+        <div id="dash-son"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Bekleyen İşler</div>
+        <div id="dash-bekleyen"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- İŞLER -->
+  <div id="page-isler" class="tab-pane">
+    <div class="card no-print">
+      <div class="card-title">Yeni İş Ekle</div>
+      <div class="form-grid form-grid-3" style="margin-bottom:12px">
+        <div class="form-group"><label>Hekim</label><select id="is-hekim" onchange="hekimSecildi()"><option value="">— Seçin —</option></select></div>
+        <div class="form-group"><label>Hasta Adı</label><input type="text" id="is-hasta" placeholder="Ad Soyad"></div>
+        <div class="form-group"><label>İş Türü</label><select id="is-tur" onchange="isturSecildi()"><option value="">— Seçin —</option></select></div>
+      </div>
+      <div class="form-grid form-grid-3" style="margin-bottom:12px">
+        <div class="form-group"><label>Tarih</label><input type="date" id="is-tarih"></div>
+        <div class="form-group"><label>Teslim Tarihi</label><input type="date" id="is-teslim"></div>
+        <div class="form-group"><label>Ücret (₺)</label><input type="number" id="is-ucret" placeholder="0"></div>
+      </div>
+      <div class="form-group" style="margin-bottom:4px"><label>Notlar</label><textarea id="is-not" rows="2" placeholder="Ek notlar..."></textarea></div>
+      <div class="actions"><button class="btn btn-primary" onclick="isEkle()">İş Kaydet</button></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <div class="card-title" style="margin:0">İş Listesi</div>
+        <button class="btn btn-secondary btn-sm no-print" onclick="window.print()">🖨 Yazdır</button>
+      </div>
+      <div class="filter-bar no-print">
+        <div class="form-group"><label>Hekim</label><select id="f-hekim" onchange="renderIsler()"><option value="">Tümü</option></select></div>
+        <div class="form-group"><label>Durum</label>
+          <select id="f-durum" onchange="renderIsler()">
+            <option value="">Tümü</option>
+            <option>Bekliyor</option><option>Tamamlandı</option><option>İptal</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Ay</label><input type="month" id="f-ay" onchange="renderIsler()"></div>
+        <div class="form-group"><label>Ödeme</label>
+          <select id="f-odeme" onchange="renderIsler()">
+            <option value="">Tümü</option>
+            <option value="1">Ödendi</option>
+            <option value="0">Ödenmedi</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap" id="is-table"></div>
+    </div>
+  </div>
+
+  <!-- HEKİMLER -->
+  <div id="page-hekimler" class="tab-pane">
+    <div style="display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start">
+      <div>
+        <div class="card">
+          <div class="card-title">Yeni Hekim</div>
+          <div class="form-grid" style="margin-bottom:12px">
+            <div class="form-group"><label>Adı</label><input type="text" id="h-ad" placeholder="Dr. Ad Soyad"></div>
+            <div class="form-group"><label>Klinik</label><input type="text" id="h-klinik" placeholder="Klinik / Muayenehane"></div>
+            <div class="form-group"><label>Telefon</label><input type="text" id="h-tel" placeholder="05XX XXX XX XX"></div>
+            <div class="form-group"><label>E-posta</label><input type="email" id="h-mail" placeholder="dr@ornek.com"></div>
+          </div>
+          <div class="actions"><button class="btn btn-primary" onclick="hekimEkle()">Kaydet</button></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Hekimler</div>
+          <div id="hekim-listesi"></div>
+        </div>
+      </div>
+
+      <div id="fiyat-panel" style="display:none">
+        <div class="card">
+          <div class="card-title" id="fiyat-baslik">Fiyat Listesi</div>
+          <div class="form-grid form-grid-2" style="margin-bottom:10px">
+            <div class="form-group"><label>İş Türü</label><input type="text" id="f-istur" placeholder="Örn: Zirkonyum Kuron"></div>
+            <div class="form-group"><label>Fiyat (₺)</label><input type="number" id="f-fiyat" placeholder="0"></div>
+          </div>
+          <div class="actions"><button class="btn btn-primary btn-sm" onclick="fiyatEkle()">Fiyat Ekle</button></div>
+          <hr class="section-divider">
+          <div id="fiyat-liste"></div>
+        </div>
+        <div class="card" style="margin-top:0" id="hekim-ozet-panel">
+          <div class="card-title">Hekim Özeti</div>
+          <div id="hekim-ozet"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RAPOR -->
+  <div id="page-rapor" class="tab-pane">
+    <div class="card no-print">
+      <div class="card-title">Rapor Filtresi</div>
+      <div class="filter-bar">
+        <div class="form-group"><label>Başlangıç</label><input type="date" id="r-bas"></div>
+        <div class="form-group"><label>Bitiş</label><input type="date" id="r-bit"></div>
+        <div class="form-group"><label>Hekim</label><select id="r-hekim"><option value="">Tümü</option></select></div>
+        <button class="btn btn-primary" onclick="rapor()">Rapor Getir</button>
+        <button class="btn btn-secondary no-print" onclick="window.print()">🖨 Yazdır</button>
+      </div>
+    </div>
+    <div class="metrics" id="r-metrics" style="margin-bottom:16px"></div>
+    <div class="card">
+      <div class="card-title">Detay</div>
+      <div class="table-wrap" id="r-table"></div>
+    </div>
+  </div>
+
+</main>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ---- STATE ----
+let S = {
+  hekimler: JSON.parse(localStorage.getItem('dlab_h')||'[]'),
+  isler: JSON.parse(localStorage.getItem('dlab_i')||'[]'),
+  seciliH: null
+};
+
+function save(){
+  localStorage.setItem('dlab_h', JSON.stringify(S.hekimler));
+  localStorage.setItem('dlab_i', JSON.stringify(S.isler));
+}
+
+// ---- NAV ----
+const pages = {
+  panel: { title: 'Panel', sub: 'Genel bakış' },
+  isler: { title: 'İşler', sub: 'İş kayıtları ve takip' },
+  hekimler: { title: 'Hekimler', sub: 'Hekim ve fiyat yönetimi' },
+  rapor: { title: 'Raporlar', sub: 'Mali analiz ve dönem raporu' }
+};
+
+function goTo(p) {
+  document.querySelectorAll('.tab-pane').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.querySelectorAll('.nav-item')[['panel','isler','hekimler','rapor'].indexOf(p)].classList.add('active');
+  document.getElementById('page-title').textContent = pages[p].title;
+  document.getElementById('page-sub').textContent = pages[p].sub;
+  if(p==='panel') renderPanel();
+  if(p==='isler') { fillHekimSel('is-hekim'); fillHekimSel('f-hekim'); renderIsler(); }
+  if(p==='hekimler') renderHekimler();
+  if(p==='rapor') { fillHekimSel('r-hekim'); rapor(); }
+}
+
+// ---- DATE ----
+const now = new Date();
+document.getElementById('tarih-top').textContent = now.toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+document.getElementById('is-tarih').value = now.toISOString().split('T')[0];
+
+// ---- HELPERS ----
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'), 2500);
+}
+
+function fmt(n){ return (parseFloat(n)||0).toLocaleString('tr-TR'); }
+
+function initials(name){
+  return name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+}
+
+function fillHekimSel(id){
+  const el = document.getElementById(id);
+  const cur = el.value;
+  const isFilter = id.startsWith('f-') || id.startsWith('r-');
+  el.innerHTML = isFilter ? '<option value="">Tüm Hekimler</option>' : '<option value="">— Seçin —</option>';
+  S.hekimler.forEach(h => el.innerHTML += `<option value="${h.id}">${h.ad}</option>`);
+  if(cur) el.value = cur;
+}
+
+// ---- PANEL ----
+function renderPanel(){
+  const total = S.isler.length;
+  const bek = S.isler.filter(i=>i.durum==='Bekliyor').length;
+  const tahsil = S.isler.filter(i=>i.odeme).reduce((s,i)=>s+(+i.ucret),0);
+  const alacak = S.isler.filter(i=>!i.odeme&&i.durum!=='İptal').reduce((s,i)=>s+(+i.ucret),0);
+  document.getElementById('dash-metrics').innerHTML = `
+    <div class="metric-card"><div class="metric-label">Toplam İş</div><div class="metric-value">${total}</div></div>
+    <div class="metric-card amber"><div class="metric-label">Bekleyen</div><div class="metric-value">${bek}</div></div>
+    <div class="metric-card green"><div class="metric-label">Tahsilat</div><div class="metric-value">${fmt(tahsil)}₺</div></div>
+    <div class="metric-card red"><div class="metric-label">Alacak</div><div class="metric-value">${fmt(alacak)}₺</div></div>`;
+
+  const son = [...S.isler].sort((a,b)=>(b.id||0)-(a.id||0)).slice(0,6);
+  const sEl = document.getElementById('dash-son');
+  if(!son.length){ sEl.innerHTML='<div class="empty"><div class="empty-icon">📋</div>Henüz iş yok.</div>'; }
+  else sEl.innerHTML = son.map(i=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)">
+      <div>
+        <div style="font-weight:600;font-size:13px">${i.hasta}</div>
+        <div style="font-size:12px;color:var(--text2)">${i.hekimAd} · ${i.tur}</div>
+      </div>
+      <div style="text-align:right">
+        <div class="num" style="font-size:13px">${fmt(i.ucret)}₺</div>
+        <div style="font-size:11px;color:var(--text3)">${i.tarih}</div>
+      </div>
+    </div>`).join('');
+
+  const bList = S.isler.filter(i=>i.durum==='Bekliyor').slice(0,6);
+  const bEl = document.getElementById('dash-bekleyen');
+  if(!bList.length){ bEl.innerHTML='<div class="empty"><div class="empty-icon">✅</div>Bekleyen iş yok!</div>'; }
+  else bEl.innerHTML = bList.map(i=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)">
+      <div>
+        <div style="font-weight:600;font-size:13px">${i.hasta}</div>
+        <div style="font-size:12px;color:var(--text2)">${i.hekimAd}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:11px;color:var(--text3)">${i.teslim?'Teslim: '+i.teslim:i.tarih}</div>
+        <span class="badge badge-amber" style="font-size:10px">Bekliyor</span>
+      </div>
+    </div>`).join('');
+}
+
+// ---- İŞLER ----
+function hekimSecildi(){
+  const hid = document.getElementById('is-hekim').value;
+  const hekim = S.hekimler.find(h=>h.id==hid);
+  const sel = document.getElementById('is-tur');
+  sel.innerHTML = '<option value="">— Seçin —</option>';
+  if(hekim && hekim.fiyatlar && hekim.fiyatlar.length){
+    hekim.fiyatlar.forEach(f=>{
+      sel.innerHTML += `<option value="${f.istur}" data-fiyat="${f.fiyat}">${f.istur} — ${fmt(f.fiyat)}₺</option>`;
+    });
+  } else {
+    ['Zirkonyum Kuron','Metal Kuron','Porselen Kuron','Tam Protez','Kısmi Protez','İmplant Üstü','Teleskopik','İnley/Onley'].forEach(t=>{
+      sel.innerHTML += `<option value="${t}">${t}</option>`;
+    });
+  }
+  document.getElementById('is-ucret').value = '';
+}
+
+function isturSecildi(){
+  const sel = document.getElementById('is-tur');
+  const opt = sel.options[sel.selectedIndex];
+  const f = opt.getAttribute('data-fiyat');
+  if(f) document.getElementById('is-ucret').value = f;
+}
+
+function isEkle(){
+  const hid = document.getElementById('is-hekim').value;
+  const hasta = document.getElementById('is-hasta').value.trim();
+  const tur = document.getElementById('is-tur').value;
+  const tarih = document.getElementById('is-tarih').value;
+  if(!hid||!hasta||!tur||!tarih){ toast('⚠ Hekim, hasta, iş türü ve tarih zorunludur.'); return; }
+  const hekim = S.hekimler.find(h=>h.id==hid);
+  S.isler.push({
+    id: Date.now(),
+    hekimId: hid,
+    hekimAd: hekim ? hekim.ad : '?',
+    hasta, tur, tarih,
+    teslim: document.getElementById('is-teslim').value,
+    ucret: parseFloat(document.getElementById('is-ucret').value)||0,
+    not: document.getElementById('is-not').value,
+    durum: 'Bekliyor',
+    odeme: false
+  });
+  save();
+  ['is-hasta','is-ucret','is-not','is-teslim'].forEach(x=>document.getElementById(x).value='');
+  renderIsler();
+  toast('✓ İş kaydedildi.');
+}
+
+function renderIsler(){
+  const fh = document.getElementById('f-hekim').value;
+  const fd = document.getElementById('f-durum').value;
+  const fa = document.getElementById('f-ay').value;
+  const fo = document.getElementById('f-odeme').value;
+  let list = [...S.isler];
+  if(fh) list = list.filter(i=>i.hekimId==fh);
+  if(fd) list = list.filter(i=>i.durum===fd);
+  if(fa) list = list.filter(i=>i.tarih&&i.tarih.startsWith(fa));
+  if(fo==='1') list = list.filter(i=>i.odeme);
+  if(fo==='0') list = list.filter(i=>!i.odeme);
+  list.sort((a,b)=>b.tarih.localeCompare(a.tarih));
+  const el = document.getElementById('is-table');
+  if(!list.length){ el.innerHTML='<div class="empty"><div class="empty-icon">🔍</div>Kayıt bulunamadı.</div>'; return; }
+  el.innerHTML = `<table><thead><tr>
+    <th>Tarih</th><th>Hekim</th><th>Hasta</th><th>İş Türü</th><th>Teslim</th>
+    <th>Ücret</th><th>Durum</th><th>Ödeme</th><th class="no-print"></th>
+  </tr></thead><tbody>
+  ${list.map(i=>`<tr>
+    <td class="num" style="font-size:12px">${i.tarih}</td>
+    <td style="font-weight:600">${i.hekimAd}</td>
+    <td>${i.hasta}</td>
+    <td><span style="font-size:13px">${i.tur}</span></td>
+    <td class="num" style="font-size:12px;color:var(--text2)">${i.teslim||'—'}</td>
+    <td class="num" style="font-weight:600">${fmt(i.ucret)}₺</td>
+    <td class="no-print"><select style="font-size:12px;padding:4px 6px;border-radius:4px;border:1px solid var(--border);background:var(--surface2);font-family:'DM Sans',sans-serif" onchange="durumDegistir(${i.id},this.value)">
+      <option ${i.durum==='Bekliyor'?'selected':''}>Bekliyor</option>
+      <option ${i.durum==='Tamamlandı'?'selected':''}>Tamamlandı</option>
+      <option ${i.durum==='İptal'?'selected':''}>İptal</option>
+    </select></td>
+    <td class="print-only" style="display:none">${i.durum}</td>
+    <td><input type="checkbox" ${i.odeme?'checked':''} title="Ödendi" onchange="odemeDegistir(${i.id},this.checked)" style="width:16px;height:16px;cursor:pointer"></td>
+    <td class="no-print"><button class="btn btn-danger btn-sm" onclick="isSil(${i.id})">Sil</button></td>
+  </tr>`).join('')}
+  </tbody></table>`;
+}
+
+function durumDegistir(id,val){
+  const is = S.isler.find(i=>i.id===id);
+  if(is){ is.durum=val; save(); }
+}
+function odemeDegistir(id,val){
+  const is = S.isler.find(i=>i.id===id);
+  if(is){ is.odeme=val; save(); }
+}
+function isSil(id){
+  if(!confirm('Bu iş silinsin mi?')) return;
+  S.isler = S.isler.filter(i=>i.id!==id);
+  save(); renderIsler(); toast('Kayıt silindi.');
+}
+
+// ---- HEKİMLER ----
+function hekimEkle(){
+  const ad = document.getElementById('h-ad').value.trim();
+  if(!ad){ toast('⚠ Hekim adı zorunludur.'); return; }
+  S.hekimler.push({
+    id: Date.now(), ad,
+    klinik: document.getElementById('h-klinik').value.trim(),
+    tel: document.getElementById('h-tel').value.trim(),
+    mail: document.getElementById('h-mail').value.trim(),
+    fiyatlar: []
+  });
+  save(); renderHekimler();
+  ['h-ad','h-klinik','h-tel','h-mail'].forEach(x=>document.getElementById(x).value='');
+  toast('✓ Hekim eklendi.');
+}
+
+function renderHekimler(){
+  const el = document.getElementById('hekim-listesi');
+  if(!S.hekimler.length){ el.innerHTML='<div class="empty">Henüz hekim eklenmedi.</div>'; return; }
+  el.innerHTML = S.hekimler.map(h=>`
+    <div class="hekim-row ${S.seciliH==h.id?'selected':''}" onclick="fiyatAc(${h.id})">
+      <div class="avatar">${initials(h.ad)}</div>
+      <div class="hekim-info">
+        <div class="hekim-name">${h.ad}</div>
+        <div class="hekim-sub">${h.klinik||''} ${h.tel?'· '+h.tel:''}</div>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();hekimSil(${h.id})">Sil</button>
+    </div>`).join('');
+}
+
+function hekimSil(id){
+  if(!confirm('Bu hekim ve fiyat listesi silinsin mi?')) return;
+  S.hekimler = S.hekimler.filter(h=>h.id!==id);
+  save(); renderHekimler();
+  document.getElementById('fiyat-panel').style.display='none';
+  S.seciliH = null;
+  toast('Hekim silindi.');
+}
+
+function fiyatAc(hid){
+  S.seciliH = hid;
+  const hekim = S.hekimler.find(h=>h.id===hid);
+  document.getElementById('fiyat-baslik').textContent = hekim.ad + ' — Fiyat Listesi';
+  document.getElementById('fiyat-panel').style.display='block';
+  renderFiyatlar(); renderHekimOzet(hid);
+  renderHekimler();
+}
+
+function renderFiyatlar(){
+  const hekim = S.hekimler.find(h=>h.id===S.seciliH);
+  if(!hekim) return;
+  const el = document.getElementById('fiyat-liste');
+  if(!hekim.fiyatlar.length){ el.innerHTML='<div class="empty" style="padding:12px">Fiyat eklenmedi.</div>'; return; }
+  el.innerHTML = hekim.fiyatlar.map((f,i)=>`
+    <div class="price-row">
+      <span style="font-size:13px;font-weight:500">${f.istur}</span>
+      <span class="num" style="font-weight:600;font-size:15px">${fmt(f.fiyat)}₺</span>
+      <button class="btn btn-danger btn-sm" onclick="fiyatSil(${i})">Sil</button>
+    </div>`).join('');
+}
+
+function fiyatEkle(){
+  if(!S.seciliH){ toast('Önce hekim seçin.'); return; }
+  const istur = document.getElementById('f-istur').value.trim();
+  const fiyat = parseFloat(document.getElementById('f-fiyat').value)||0;
+  if(!istur||!fiyat){ toast('⚠ İş türü ve fiyat gereklidir.'); return; }
+  const hekim = S.hekimler.find(h=>h.id===S.seciliH);
+  hekim.fiyatlar.push({istur,fiyat});
+  save(); renderFiyatlar();
+  document.getElementById('f-istur').value='';
+  document.getElementById('f-fiyat').value='';
+  toast('✓ Fiyat eklendi.');
+}
+
+function fiyatSil(idx){
+  const hekim = S.hekimler.find(h=>h.id===S.seciliH);
+  hekim.fiyatlar.splice(idx,1);
+  save(); renderFiyatlar();
+}
+
+function renderHekimOzet(hid){
+  const isler = S.isler.filter(i=>i.hekimId==hid);
+  const toplam = isler.reduce((s,i)=>s+(+i.ucret),0);
+  const odenen = isler.filter(i=>i.odeme).reduce((s,i)=>s+(+i.ucret),0);
+  const el = document.getElementById('hekim-ozet');
+  el.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+      <div class="metric-card"><div class="metric-label">Toplam İş</div><div class="metric-value" style="font-size:20px">${isler.length}</div></div>
+      <div class="metric-card green"><div class="metric-label">Tahsilat</div><div class="metric-value" style="font-size:18px">${fmt(odenen)}₺</div></div>
+      <div class="metric-card red"><div class="metric-label">Alacak</div><div class="metric-value" style="font-size:18px">${fmt(toplam-odenen)}₺</div></div>
+    </div>`;
+}
+
+// ---- RAPOR ----
+function rapor(){
+  const bas = document.getElementById('r-bas').value;
+  const bit = document.getElementById('r-bit').value;
+  const hid = document.getElementById('r-hekim').value;
+  let list = [...S.isler];
+  if(bas) list = list.filter(i=>i.tarih>=bas);
+  if(bit) list = list.filter(i=>i.tarih<=bit);
+  if(hid) list = list.filter(i=>i.hekimId==hid);
+  list.sort((a,b)=>b.tarih.localeCompare(a.tarih));
+  const toplam = list.reduce((s,i)=>s+(+i.ucret),0);
+  const odenen = list.filter(i=>i.odeme).reduce((s,i)=>s+(+i.ucret),0);
+  const alacak = toplam - odenen;
+  const iptal = list.filter(i=>i.durum==='İptal').length;
+  document.getElementById('r-metrics').innerHTML = `
+    <div class="metric-card"><div class="metric-label">İş Sayısı</div><div class="metric-value">${list.length}</div></div>
+    <div class="metric-card amber"><div class="metric-label">Toplam Tutar</div><div class="metric-value" style="font-size:20px">${fmt(toplam)}₺</div></div>
+    <div class="metric-card green"><div class="metric-label">Tahsil Edilen</div><div class="metric-value" style="font-size:20px">${fmt(odenen)}₺</div></div>
+    <div class="metric-card red"><div class="metric-label">Alacak</div><div class="metric-value" style="font-size:20px">${fmt(alacak)}₺</div></div>`;
+  const el = document.getElementById('r-table');
+  if(!list.length){ el.innerHTML='<div class="empty"><div class="empty-icon">🔍</div>Bu kriterlere uygun kayıt yok.</div>'; return; }
+  el.innerHTML = `<table><thead><tr>
+    <th>Tarih</th><th>Hekim</th><th>Hasta</th><th>İş Türü</th><th>Ücret</th><th>Durum</th><th>Ödeme</th>
+  </tr></thead><tbody>
+  ${list.map(i=>`<tr>
+    <td class="num" style="font-size:12px">${i.tarih}</td>
+    <td style="font-weight:600">${i.hekimAd}</td>
+    <td>${i.hasta}</td>
+    <td>${i.tur}</td>
+    <td class="num" style="font-weight:600">${fmt(i.ucret)}₺</td>
+    <td><span class="badge ${i.durum==='Tamamlandı'?'badge-green':i.durum==='Bekliyor'?'badge-amber':'badge-red'}">${i.durum}</span></td>
+    <td><span class="badge ${i.odeme?'badge-green':'badge-amber'}">${i.odeme?'Ödendi':'Bekliyor'}</span></td>
+  </tr>`).join('')}
+  <tr style="background:var(--surface2)">
+    <td colspan="4" style="font-weight:700;font-size:13px">TOPLAM</td>
+    <td class="num" style="font-weight:700;font-size:15px">${fmt(toplam)}₺</td>
+    <td></td>
+    <td class="num" style="font-weight:600;color:var(--accent)">${fmt(odenen)}₺ tahsil</td>
+  </tr>
+  </tbody></table>`;
+}
+
+// ---- INIT ----
+renderPanel();
+fillHekimSel('is-hekim');
+fillHekimSel('f-hekim');
+hekimSecildi();
+</script>
+</body>
+</html>
